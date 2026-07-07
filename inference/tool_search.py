@@ -13,6 +13,10 @@ import os
 
 
 SERPER_KEY=os.environ.get('SERPER_KEY_ID')
+SEARCH_BACKEND = os.environ.get('SEARCH_BACKEND', 'serper')  # 'serper' or 'youcom'
+YDC_API_KEY = os.environ.get('YDC_API_KEY', '')
+YOUCOM_SEARCH_URL = 'https://api.you.com/v1/agents/search'
+YOUCOM_MAX_RESULTS = int(os.environ.get('YOUCOM_MAX_RESULTS', '10'))
 
 
 @register_tool("search", allow_overwrite=True)
@@ -110,21 +114,50 @@ class Search(BaseTool):
         result = self.google_search_with_serp(query)
         return result
 
+    def youcom_search(self, query: str):
+        """Search via You.com Search API. Returns results in the same format as Serper."""
+        api_key = YDC_API_KEY
+        if not api_key:
+            return f"[Search] YDC_API_KEY not set. Set SEARCH_BACKEND=serper or provide YDC_API_KEY."
+
+        try:
+            response = requests.post(
+                YOUCOM_SEARCH_URL,
+                headers={"X-API-Key": api_key, "Content-Type": "application/json"},
+                json={"query": query, "max_results": YOUCOM_MAX_RESULTS},
+                timeout=30,
+            )
+            response.raise_for_status()
+        except Exception as e:
+            return f"You.com search failed for '{query}': {e}"
+
+        results = response.json().get("results", [])
+        web_snippets = []
+        for idx, page in enumerate(results, 1):
+            title = page.get("title", "")
+            url = page.get("url", "")
+            snippet = page.get("snippet", "") or page.get("content", "")
+            redacted_version = f"{idx}. [{title}]({url})\n{snippet}"
+            web_snippets.append(redacted_version)
+
+        content = f"A You.com search for '{query}' found {len(web_snippets)} results:\n\n## Web Results\n" + "\n\n".join(web_snippets)
+        return content
+
     def call(self, params: Union[str, dict], **kwargs) -> str:
         try:
             query = params["query"]
         except:
             return "[Search] Invalid request format: Input must be a JSON object containing 'query' field"
         
+        search_fn = self.youcom_search if os.environ.get('SEARCH_BACKEND', 'serper') == "youcom" else self.search_with_serp
+
         if isinstance(query, str):
-            # 单个查询
-            response = self.search_with_serp(query)
+            response = search_fn(query)
         else:
-            # 多个查询
             assert isinstance(query, List)
             responses = []
             for q in query:
-                responses.append(self.search_with_serp(q))
+                responses.append(search_fn(q))
             response = "\n=======\n".join(responses)
             
         return response
