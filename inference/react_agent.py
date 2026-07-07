@@ -22,6 +22,7 @@ from tool_scholar import *
 from tool_python import *
 from tool_search import *
 from tool_visit import *
+from tool_youcom_research import *
 
 OBS_START = '<tool_response>'
 OBS_END = '\n</tool_response>'
@@ -34,6 +35,7 @@ TOOL_CLASS = [
     Visit(),
     Search(),
     PythonInterpreter(),
+    YoucomResearch(),
 ]
 TOOL_MAP = {tool.name: tool for tool in TOOL_CLASS}
 

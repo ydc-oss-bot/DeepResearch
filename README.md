@@ -100,6 +100,10 @@ cp .env.example .env
 Edit the `.env` file and provide your actual API keys and configuration values:
 
 - **SERPER_KEY_ID**: Get your key from [Serper.dev](https://serper.dev/) for web search and Google Scholar
+- **YDC_API_KEY**: Get your key from [You.com](https://you.com/platform/api-keys) for You.com Search and Research APIs
+- **SEARCH_BACKEND**: Set to `youcom` to use You.com Search instead of Serper (default: `serper`)
+- **YOUCOM_MAX_RESULTS**: Max results per You.com search query (default: `10`)
+- **YOUCOM_RESEARCH_EFFORT**: Research depth for the You.com Research API — `lite`, `standard`, `deep`, or `exhaustive` (default: `standard`)
 - **JINA_API_KEYS**: Get your key from [Jina.ai](https://jina.ai/) for web page reading
 - **API_KEY/API_BASE**: OpenAI-compatible API for page summarization from [OpenAI](https://platform.openai.com/)
 - **DASHSCOPE_API_KEY**: Get your key from [Dashscope](https://dashscope.aliyun.com/) for file parsing
